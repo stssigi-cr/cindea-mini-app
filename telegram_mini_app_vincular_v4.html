@@ -50,6 +50,7 @@
     color: var(--tg-theme-text-color, #111111);
     transition: border-color .15s;
   }
+  input#codigo { text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
   input:focus { outline: none; border-color: var(--azul-institucional); }
 
   #error {
@@ -84,15 +85,15 @@
   <div class="franja"></div>
 
   <p class="subtitulo">
-    Escriba su número de identificación y el código de 6 dígitos proporcionado por su
-    docente. El código vence 15 minutos después de generarse.
+    Escriba su número de identificación y el código de vinculación proporcionado por su
+    docente. El código vence 48 horas después de generarse.
   </p>
 
   <label for="identificacion">Número de identificación</label>
   <input id="identificacion" inputmode="numeric" placeholder="Ej. 111380569" maxlength="12">
 
   <label for="codigo">Código de vinculación</label>
-  <input id="codigo" inputmode="numeric" placeholder="Ej. 384921" maxlength="6">
+  <input id="codigo" type="text" autocapitalize="characters" placeholder="Ej. A3F9K2" maxlength="10">
 
   <div id="error"></div>
   <div id="ok">✓ Enviado — espere la confirmación del sistema.</div>
@@ -116,7 +117,10 @@
 
   function validarYEnviar() {
     const identificacion = document.getElementById("identificacion").value.trim();
-    const codigo = document.getElementById("codigo").value.trim();
+    // El codigo es alfanumerico -- la validacion estricta (longitud exacta, vigencia de
+    // 48 horas, si ya se uso) ocurre del lado del sistema (envio.py); aqui solo se
+    // descartan entradas obviamente invalidas para no gastar un intento por un error de tipeo.
+    const codigo = document.getElementById("codigo").value.trim().toUpperCase();
     const errorEl = document.getElementById("error");
     errorEl.textContent = "";
 
@@ -124,8 +128,8 @@
       errorEl.textContent = "La identificación debe tener solo números.";
       return;
     }
-    if (!/^\d{6}$/.test(codigo)) {
-      errorEl.textContent = "El código debe tener exactamente 6 dígitos.";
+    if (!/^[A-Z0-9]{4,10}$/.test(codigo)) {
+      errorEl.textContent = "El código debe tener entre 4 y 10 letras/números.";
       return;
     }
 
